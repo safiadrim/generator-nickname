@@ -358,9 +358,9 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">v2.2 // Multi-Theme Edition</div>
+      <div class="badge">v2.3 // English &amp; Global Edition</div>
       <h1>CYBER-NICK GENERATOR</h1>
-      <p>Ketik nickname atau acak nama dari berbagai tema: JP, Cyber, Dark, &amp; Pro-Player.</p>
+      <p>Ketik nickname atau acak nama dari tema English, JP, Cyber, Dark, &amp; Pro-Player.</p>
     </header>
 
     <div class="input-box">
@@ -371,6 +371,7 @@
       <div class="random-bar">
         <select class="theme-select" id="themeSelect">
           <option value="all">🎲 Tema: Campur (Semua)</option>
+          <option value="en">🇬🇧 English / Cool</option>
           <option value="jp">🇯🇵 Jepang / Samurai</option>
           <option value="cyber">⚡ Cyber / Sci-Fi</option>
           <option value="dark">🖤 Dark / Gothic</option>
@@ -437,6 +438,10 @@
     ];
 
     const nameThemes = {
+      en: {
+        pre: ["Silent", "Frost", "Silver", "Shadow", "Storm", "Velvet", "Crimson", "Golden", "Midnight", "Wild", "Lone", "Arctic", "Blaze", "Iron", "Mystic", "Swift"],
+        suf: ["Wolf", "Blade", "Knight", "Hunter", "Storm", "Ghost", "Flame", "Echo", "Strike", "Soul", "Hawk", "Crown", "Spark", "Edge", "Star", "Fang"]
+      },
       jp: {
         pre: ["Kage", "Kuro", "Shin", "Ryuu", "Akira", "Sora", "Kaze", "Yami", "Ren", "Tora", "Haku", "Rai", "Zan", "Jin"],
         suf: ["x", "z", "kun", "jin", "kai", "sen", "ryu", "kami", "tsu", "maru", "saki", "ken", ""]
