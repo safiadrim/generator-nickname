@@ -256,6 +256,13 @@
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
     }
 
+    .card.recommended {
+      border-color: rgba(252, 238, 10, 0.65);
+      border-left: 4px solid var(--yellow);
+      background: linear-gradient(90deg, rgba(252, 238, 10, 0.08), rgba(12, 14, 28, 0.92));
+      box-shadow: 0 0 20px rgba(252, 238, 10, 0.16);
+    }
+
     .card:hover {
       background: var(--panel-hover);
       border-color: var(--pink);
@@ -268,17 +275,39 @@
       overflow: hidden;
     }
 
+    .style-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.3rem;
+    }
+
     .style-name {
       font-size: 0.7rem;
       color: var(--cyan);
       text-transform: uppercase;
       letter-spacing: 1.5px;
       font-weight: 700;
-      margin-bottom: 0.3rem;
+    }
+
+    .card.recommended .style-name {
+      color: var(--yellow);
     }
 
     .card:hover .style-name {
       color: var(--pink);
+    }
+
+    .rec-badge {
+      background: var(--yellow);
+      color: #05050a;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 0.15rem 0.45rem;
+      text-transform: uppercase;
+      clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
     }
 
     .style-output {
@@ -303,10 +332,21 @@
       clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
     }
 
+    .card.recommended .btn-copy {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
     .btn-copy:hover {
       background: var(--cyan);
       color: var(--bg);
       box-shadow: 0 0 15px var(--cyan-glow);
+    }
+
+    .card.recommended .btn-copy:hover {
+      background: var(--yellow);
+      color: #05050a;
+      box-shadow: 0 0 15px var(--yellow-glow);
     }
 
     .btn-copy:active {
@@ -358,9 +398,9 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">v2.5 // 16 Fonts Edition</div>
+      <div class="badge">v2.6 // Smart Font Recs</div>
       <h1>CYBER-NICK GENERATOR</h1>
-      <p>Ketik nickname atau acak nama dari tema ID, Mitologi, EN, JP, Cyber, Dark, &amp; Pro-Player.</p>
+      <p>Font paling cocok otomatis ditandai <strong>★ Rekomendasi</strong> &amp; ditaruh paling atas.</p>
     </header>
 
     <div class="input-box">
@@ -460,6 +500,16 @@
       }
     ];
 
+    const themeRecommendations = {
+      id: ["Serif Bold", "Bold Script"],
+      myth: ["Bold Fraktur (Gothic)", "Fraktur Classic"],
+      en: ["Bold Italic", "Small Caps"],
+      jp: ["Bold Fraktur (Gothic)", "Vaporwave (Fullwidth)"],
+      cyber: ["Monospace", "Sans Bold"],
+      dark: ["Bold Fraktur (Gothic)", "Fraktur Classic"],
+      pro: ["Small Caps", "Bold Italic"]
+    };
+
     const decorations = [
       { label: "Tanpa Simbol", pre: "", post: "" },
       { label: "ツ JP Smile", pre: "", post: " ツ" },
@@ -503,6 +553,7 @@
     };
 
     let activeDeco = decorations[0];
+    let activeRecTheme = "jp"; // Default cocok untuk "Suyou"
     const inputEl = document.getElementById("textInput");
     const resultsEl = document.getElementById("results");
     const decoListEl = document.getElementById("decoList");
@@ -523,6 +574,12 @@
       setTimeout(() => toastEl.classList.remove("show"), 1500);
     }
 
+    function getRecommendedFonts() {
+      const selected = themeSelectEl.value;
+      const key = selected === "all" ? activeRecTheme : selected;
+      return themeRecommendations[key] || ["Bold Fraktur (Gothic)", "Small Caps"];
+    }
+
     function renderDecos() {
       decoListEl.innerHTML = "";
       decorations.forEach((deco) => {
@@ -541,15 +598,27 @@
 
     function renderResults() {
       const raw = inputEl.value || "Nickname";
+      const recNames = getRecommendedFonts();
       resultsEl.innerHTML = "";
 
-      fontMaps.forEach(font => {
+      // Urutkan font rekomendasi ke paling atas
+      const sortedFonts = [...fontMaps].sort((a, b) => {
+        const aRec = recNames.includes(a.name) ? 0 : 1;
+        const bRec = recNames.includes(b.name) ? 0 : 1;
+        return aRec - bRec;
+      });
+
+      sortedFonts.forEach(font => {
+        const isRec = recNames.includes(font.name);
         const converted = activeDeco.pre + convertText(raw, font.chars) + activeDeco.post;
         const card = document.createElement("div");
-        card.className = "card";
+        card.className = "card" + (isRec ? " recommended" : "");
         card.innerHTML = `
           <div class="style-info">
-            <div class="style-name">${font.name}</div>
+            <div class="style-header">
+              <div class="style-name">${font.name}</div>
+              ${isRec ? '<span class="rec-badge">★ Rekomendasi</span>' : ''}
+            </div>
             <div class="style-output">${converted}</div>
           </div>
           <button class="btn-copy">Copy</button>
@@ -568,6 +637,8 @@
         ? keys[Math.floor(Math.random() * keys.length)]
         : selected;
 
+      activeRecTheme = chosenKey;
+
       const theme = nameThemes[chosenKey];
       const pre = theme.pre[Math.floor(Math.random() * theme.pre.length)];
       const suf = theme.suf[Math.floor(Math.random() * theme.suf.length)];
@@ -581,6 +652,13 @@
       renderDecos();
       renderResults();
     }
+
+    themeSelectEl.addEventListener("change", () => {
+      if (themeSelectEl.value !== "all") {
+        activeRecTheme = themeSelectEl.value;
+      }
+      renderResults();
+    });
 
     inputEl.addEventListener("input", renderResults);
     document.getElementById("randomBtn").addEventListener("click", generateRandomNick);
