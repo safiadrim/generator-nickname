@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Nickname & Font Estetik</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-hover: #1a2338;
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #243047;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .input-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #0d1320;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      font-size: 1.05rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-clear {
+      background: #1e293b;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-clear:hover {
+      color: var(--text);
+      background: #273549;
+    }
+
+    .deco-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .deco-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .deco-btn {
+      background: #0d1320;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .deco-btn:hover,
+    .deco-btn.active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.2);
+    }
+
+    .results {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: #35476b;
+      transform: translateY(-1px);
+    }
+
+    .style-info {
+      overflow: hidden;
+    }
+
+    .style-name {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+    }
+
+    .style-output {
+      font-size: 1.25rem;
+      word-break: break-all;
+      color: #fff;
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-copy:hover {
+      opacity: 0.9;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.95);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--success);
+      color: #052e16;
+      padding: 0.65rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Generator Nickname & Font Estetik</h1>
+      <p>Ketik nama kamu, pilih dekorasi simbol, lalu klik Copy untuk dipakai di game atau bio.</p>
+    </header>
+
+    <div class="input-box">
+      <div class="input-row">
+        <input type="text" id="textInput" placeholder="Ketik nickname di sini..." value="Suyou" />
+        <button class="btn-clear" id="clearBtn">Reset</button>
+      </div>
+      <span class="deco-label">Pilih Dekorasi (Opsional):</span>
+      <div class="deco-list" id="decoList"></div>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="toast" id="toast">✅ Berhasil disalin!</div>
+
+  <script>
+    const normal = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+    const fontMaps = [
+      {
+        name: "Bold Fraktur (Gothic)",
+        chars: "𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅0123456789"
+      },
+      {
+        name: "Fraktur Classic",
+        chars: "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ0123456789"
+      },
+      {
+        name: "Bold Italic",
+        chars: "𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕0123456789"
+      },
+      {
+        name: "Bold Script",
+        chars: "𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩0123456789"
+      },
+      {
+        name: "Double-Struck",
+        chars: "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡"
+      },
+      {
+        name: "Monospace",
+        chars: "𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿"
+      },
+      {
+        name: "Small Caps",
+        chars: "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+      },
+      {
+        name: "Bubble Dark",
+        chars: "🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩⓿❶❷❸❹❺❻❼❽❾"
+      }
+    ];
+
+    const decorations = [
+      { label: "Tanpa Simbol", pre: "", post: "" },
+      { label: "ツ JP Smile", pre: "", post: " ツ" },
+      { label: "影 Shadow", pre: "影・", post: "" },
+      { label: "亗 Crown", pre: "亗 ", post: " 亗" },
+      { label: "『 』 Bracket", pre: "『", post: "』" },
+      { label: "乡 Clan", pre: "乡", post: "乡" },
+      { label: "神 God", pre: "神 ", post: " 神" },
+      { label: "⚡ Bolt", pre: "⚡ ", post: " ⚡" }
+    ];
+
+    let activeDeco = decorations[0];
+    const inputEl = document.getElementById("textInput");
+    const resultsEl = document.getElementById("results");
+    const decoListEl = document.getElementById("decoList");
+    const toastEl = document.getElementById("toast");
+
+    function convertText(text, targetChars) {
+      const charArray = Array.from(targetChars);
+      return Array.from(text).map(ch => {
+        const idx = normal.indexOf(ch);
+        return idx !== -1 ? charArray[idx] : ch;
+      }).join("");
+    }
+
+    function showToast() {
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1500);
+    }
+
+    function renderDecos() {
+      decoListEl.innerHTML = "";
+      decorations.forEach((deco, i) => {
+        const btn = document.createElement("button");
+        btn.className = "deco-btn" + (i === 0 ? " active" : "");
+        btn.textContent = deco.label;
+        btn.onclick = () => {
+          document.querySelectorAll(".deco-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeDeco = deco;
+          renderResults();
+        };
+        decoListEl.appendChild(btn);
+      });
+    }
+
+    function renderResults() {
+      const raw = inputEl.value || "Nickname";
+      resultsEl.innerHTML = "";
+
+      fontMaps.forEach(font => {
+        const converted = activeDeco.pre + convertText(raw, font.chars) + activeDeco.post;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="style-info">
+            <div class="style-name">${font.name}</div>
+            <div class="style-output">${converted}</div>
+          </div>
+          <button class="btn-copy">Copy</button>
+        `;
+        card.querySelector(".btn-copy").onclick = () => {
+          navigator.clipboard.writeText(converted).then(showToast);
+        };
+        resultsEl.appendChild(card);
+      });
+    }
+
+    inputEl.addEventListener("input", renderResults);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputEl.value = "";
+      inputEl.focus();
+      renderResults();
+    });
+
+    renderDecos();
+    renderResults();
+  </script>
+</body>
+</html>
