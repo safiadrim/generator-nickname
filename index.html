@@ -98,7 +98,7 @@
     .input-row {
       display: flex;
       gap: 0.65rem;
-      margin-bottom: 1.15rem;
+      margin-bottom: 0.85rem;
       flex-wrap: wrap;
     }
 
@@ -127,11 +127,37 @@
       color: #fff;
     }
 
+    .random-bar {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    select.theme-select {
+      background: rgba(5, 5, 12, 0.9);
+      border: 1px solid rgba(252, 238, 10, 0.4);
+      color: var(--yellow);
+      padding: 0.6rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      outline: none;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+
+    select.theme-select option {
+      background: #0c0e1c;
+      color: var(--text);
+    }
+
     .btn-random {
       background: var(--yellow);
       color: var(--bg);
       border: none;
-      padding: 0 1.2rem;
+      padding: 0.6rem 1.3rem;
       cursor: pointer;
       font-weight: 900;
       letter-spacing: 1px;
@@ -315,9 +341,9 @@
       header h1 {
         font-size: 1.65rem;
       }
-      .btn-random, .btn-clear {
+      .theme-select, .btn-random, .btn-clear {
         flex: 1;
-        padding: 0.75rem 1rem;
+        padding: 0.7rem 0.9rem;
       }
       .card {
         flex-direction: column;
@@ -332,16 +358,25 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">v2.1 // JP Pro Edition</div>
+      <div class="badge">v2.2 // Multi-Theme Edition</div>
       <h1>CYBER-NICK GENERATOR</h1>
-      <p>Ketik nickname atau klik Random JP buat dapet nama pro-player otomatis.</p>
+      <p>Ketik nickname atau acak nama dari berbagai tema: JP, Cyber, Dark, &amp; Pro-Player.</p>
     </header>
 
     <div class="input-box">
       <div class="input-row">
         <input type="text" id="textInput" placeholder="Ketik nickname di sini..." value="Suyou" />
-        <button class="btn-random" id="randomBtn">⚡ Random JP</button>
         <button class="btn-clear" id="clearBtn">Reset</button>
+      </div>
+      <div class="random-bar">
+        <select class="theme-select" id="themeSelect">
+          <option value="all">🎲 Tema: Campur (Semua)</option>
+          <option value="jp">🇯🇵 Jepang / Samurai</option>
+          <option value="cyber">⚡ Cyber / Sci-Fi</option>
+          <option value="dark">🖤 Dark / Gothic</option>
+          <option value="pro">🏆 Pro-Player / Simpel</option>
+        </select>
+        <button class="btn-random" id="randomBtn">⚡ Acak Nickname</button>
       </div>
       <span class="deco-label">// Pilih Dekorasi Simbol:</span>
       <div class="deco-list" id="decoList"></div>
@@ -401,14 +436,31 @@
       { label: "⚡ Bolt", pre: "⚡ ", post: " ⚡" }
     ];
 
-    const jpPrefixes = ["Kage", "Kuro", "Shin", "Ryuu", "Akira", "Sora", "Zero", "Kaze", "Yami", "Ren", "Tora", "Haku", "Rai", "Kira", "Zan", "Jin"];
-    const jpSuffixes = ["x", "z", "kun", "jin", "kai", "sen", "ryu", "kami", "tsu", "maru", "saki", "tora", "ken", ""];
+    const nameThemes = {
+      jp: {
+        pre: ["Kage", "Kuro", "Shin", "Ryuu", "Akira", "Sora", "Kaze", "Yami", "Ren", "Tora", "Haku", "Rai", "Zan", "Jin"],
+        suf: ["x", "z", "kun", "jin", "kai", "sen", "ryu", "kami", "tsu", "maru", "saki", "ken", ""]
+      },
+      cyber: {
+        pre: ["Neo", "Volt", "Glitch", "Zero", "Byte", "Synth", "Hex", "Pulse", "Vex", "Cyber", "Nova", "Core", "Flux", "Apex"],
+        suf: ["X", "01", "OS", "Net", "Bit", "Drive", "EX", "Node", "Tech", "Z", ""]
+      },
+      dark: {
+        pre: ["Noctis", "Grim", "Raven", "Void", "Phantom", "Dread", "Ash", "Viper", "Reaper", "Nyx", "Chaos", "Bane", "Crypt"],
+        suf: ["x", "z", "ix", "on", "us", "er", "s", "Soul", "Shade", ""]
+      },
+      pro: {
+        pre: ["Kairi", "Kelra", "Kenz", "Ryz", "Lyz", "Vanz", "Drax", "Zeyn", "Flyn", "Kael", "Nox", "Rexo", "Sanz", "Valk"],
+        suf: ["", "z", "y", "x", "ID", "Jr", "zz", "ee", "7"]
+      }
+    };
 
     let activeDeco = decorations[0];
     const inputEl = document.getElementById("textInput");
     const resultsEl = document.getElementById("results");
     const decoListEl = document.getElementById("decoList");
     const toastEl = document.getElementById("toast");
+    const themeSelectEl = document.getElementById("themeSelect");
 
     function convertText(text, targetChars) {
       const charArray = Array.from(targetChars);
@@ -426,7 +478,7 @@
 
     function renderDecos() {
       decoListEl.innerHTML = "";
-      decorations.forEach((deco, i) => {
+      decorations.forEach((deco) => {
         const btn = document.createElement("button");
         btn.className = "deco-btn" + (deco === activeDeco ? " active" : "");
         btn.textContent = deco.label;
@@ -462,23 +514,30 @@
       });
     }
 
-    function generateRandomJP() {
-      const pre = jpPrefixes[Math.floor(Math.random() * jpPrefixes.length)];
-      const suf = jpSuffixes[Math.floor(Math.random() * jpSuffixes.length)];
-      const num = Math.random() > 0.75 ? Math.floor(Math.random() * 99) : "";
-      const randomName = pre + (suf ? suf.charAt(0).toUpperCase() + suf.slice(1) : "") + num;
+    function generateRandomNick() {
+      const selected = themeSelectEl.value;
+      const keys = Object.keys(nameThemes);
+      const chosenKey = selected === "all"
+        ? keys[Math.floor(Math.random() * keys.length)]
+        : selected;
 
+      const theme = nameThemes[chosenKey];
+      const pre = theme.pre[Math.floor(Math.random() * theme.pre.length)];
+      const suf = theme.suf[Math.floor(Math.random() * theme.suf.length)];
+      const num = Math.random() > 0.78 ? Math.floor(Math.random() * 99) : "";
+
+      const randomName = pre + (suf ? suf.charAt(0).toUpperCase() + suf.slice(1) : "") + num;
       inputEl.value = randomName;
 
-      // Ikut acak dekorasi simbol (hindari index 0 "Tanpa Simbol" biar lebih keren)
-      const decoIdx = 1 + Math.floor(Math.random() * (decorations.length - 1));
+      // Ikut acak dekorasi simbol
+      const decoIdx = Math.floor(Math.random() * decorations.length);
       activeDeco = decorations[decoIdx];
       renderDecos();
       renderResults();
     }
 
     inputEl.addEventListener("input", renderResults);
-    document.getElementById("randomBtn").addEventListener("click", generateRandomJP);
+    document.getElementById("randomBtn").addEventListener("click", generateRandomNick);
     document.getElementById("clearBtn").addEventListener("click", () => {
       inputEl.value = "";
       inputEl.focus();
