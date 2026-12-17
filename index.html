@@ -358,9 +358,9 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">v2.3 // English &amp; Global Edition</div>
+      <div class="badge">v2.4 // Nusantara &amp; Myth Edition</div>
       <h1>CYBER-NICK GENERATOR</h1>
-      <p>Ketik nickname atau acak nama dari tema English, JP, Cyber, Dark, &amp; Pro-Player.</p>
+      <p>Ketik nickname atau acak nama dari tema ID, Mitologi, EN, JP, Cyber, Dark, &amp; Pro-Player.</p>
     </header>
 
     <div class="input-box">
@@ -371,6 +371,8 @@
       <div class="random-bar">
         <select class="theme-select" id="themeSelect">
           <option value="all">🎲 Tema: Campur (Semua)</option>
+          <option value="id">🇮🇩 Indonesia / Nusantara</option>
+          <option value="myth">⚔️ Mitologi / Dewa</option>
           <option value="en">🇬🇧 English / Cool</option>
           <option value="jp">🇯🇵 Jepang / Samurai</option>
           <option value="cyber">⚡ Cyber / Sci-Fi</option>
@@ -438,6 +440,14 @@
     ];
 
     const nameThemes = {
+      id: {
+        pre: ["Senja", "Bara", "Angkasa", "Wira", "Arka", "Surya", "Cakra", "Bayu", "Bintang", "Rimba", "Prahara", "Satria", "Garuda", "Raga", "Gema", "Badai"],
+        suf: ["Naga", "Sakati", "Jaya", "Karsa", "Laga", "Sakti", "Jiwa", "Rasa", "Raya", "Pati", "Wangsa", "Kala", "ID", ""]
+      },
+      myth: {
+        pre: ["Ares", "Zeus", "Hades", "Odin", "Thor", "Loki", "Anubis", "Horus", "Fenrir", "Chronos", "Valkyr", "Titan", "Apollo", "Kratos", "Athena", "Atlas"],
+        suf: ["", "us", "os", "ix", "ion", "is", "God", "Rex", "Lord", "Fang", "Soul", "Prime"]
+      },
       en: {
         pre: ["Silent", "Frost", "Silver", "Shadow", "Storm", "Velvet", "Crimson", "Golden", "Midnight", "Wild", "Lone", "Arctic", "Blaze", "Iron", "Mystic", "Swift"],
         suf: ["Wolf", "Blade", "Knight", "Hunter", "Storm", "Ghost", "Flame", "Echo", "Strike", "Soul", "Hawk", "Crown", "Spark", "Edge", "Star", "Fang"]
